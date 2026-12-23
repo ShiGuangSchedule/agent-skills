@@ -12,7 +12,7 @@
 | `ShiGuangSchedule/shiguangschedule` | 拾光主 App 源码（Kotlin / Compose Multiplatform） | **严禁提交学校适配 PR！** 仅接受软件本体与通用组件改进 |
 | `ShiGuangSchedule/shiguang-extension` | 浏览器调试扩展（WXT / Vue / TypeScript） | 仅接受扩展本体改进，不存放学校脚本 |
 
-**动手前防呆**：确认当前工作区存在 `index/root_index.yaml` 与 `resources/`，且 `git remote -v` 指向 `shiguang_warehouse`（或其 Fork）。若出现 `composeApp/`、`build.gradle.kts` 等工程文件，说明进错了主 App 仓库，立即停止。
+**动手前防呆**：确认当前工作区存在 `index/root_index.yaml` 与 `resources/`，且 `git remote -v` 指向 `shiguang_warehouse`（或其 Fork）。若出现 `composeApp/`、`build.gradle.kts` 等工程文件，说明进错了主 App 仓库，立即停止。**适配开发与测试的任何环节都不需要编译主 App，也绝不要往主 App 中塞入所谓“内置适配”或构建脚本。**
 
 ### `shiguang_warehouse` 目录分工与禁止触碰区
 ```text
@@ -58,10 +58,12 @@ shiguang_warehouse/
 ```yaml
 schools:
   - id: "UCASS"                # string：唯一标识
-    name: "中国社会科学院大学"   # string：中文全称
+    name: "中国社会科学院大学"   # string：中文全称（须与适用范围一致，避免主校与独立学院混挂）
     initial: "Z"               # string：正则 ^[A-Z]$，中文首字拼音大写首字母
     resource_folder: "UCASS"   # string：resources/ 下目录名，须与 id 一致
 ```
+
+> **最小 Diff 红线**：修改 `index/root_index.yaml` 时**只追加或修改目标学校那几行**，**严禁对整个文件执行自动格式化、排序、改动缩进或批量改换行符**，避免破坏仓库历史导致维护者无法评审差异。
 
 ---
 
@@ -87,7 +89,7 @@ adapters:
 
 ### 配置避坑清单
 1. **`asset_js_path` 必须是相对路径**：如 `"school.js"`，严禁写成 `"resources/UCASS/school.js"` 或绝对路径。
-2. **`import_url` 必须是登录入口**：填写教务登录页、SSO 深链或信息门户，勿填未登录会报错的内页接口。
-3. **同校多入口合并在一个目录**：本科/研究生、校内/WebVPN、多校区等均写入同一 `resources/<ID>/adapters.yaml` 下不同条目，逻辑一致时共用同一 `.js` 文件。
-4. **写清使用前提与作息提示**：在 `description` 中注明 VPN / 电脑模式 / 显示异常可无视 / 核对作息等提示。
-5. **YAML 语法安全与署名尊重**：字符串值建议用双引号包裹（防 URL 冒号解析出错），多行用 `\n` 或标准块语法 `|`；二次修改他人适配时保留原始贡献者署名与 Git 历史。
+2. **`import_url` 必须是登录入口**：填写教务登录页、直达 CAS/SSO 深链或信息门户，勿填未登录会报错的内页接口。
+3. **同校多入口合并在一个目录**：本科/研究生、校内/WebVPN、多校区等均写入同一 `resources/<ID>/adapters.yaml` 下不同条目，逻辑一致时共用同一 `.js` 文件；注意 `adapter_name` 与学校注册名及适用校区范围保持对应。
+4. **`description` 是给最终学生用户看的，不是给开发者看的**：简明写清登录前提（VPN / 电脑模式 / 显示异常可无视 / 核对作息）与操作步骤；**严禁在 `description` 里写接口 URL、JSON 字段名、代码实现细节或 AI 腔技术摘要**。
+5. **YAML 语法安全与署名认领**：字符串值建议用双引号包裹（防 URL 冒号解析出错），多行用 `\n` 或标准块语法 `|`；二次修改他人适配时保留原始贡献者署名与 Git 历史；若原适配由“星河欲转”等非本校开发者代维护，本校开发者正式接手完善后可在 `maintainer` 中认领并移除“非本校开发者”字样。

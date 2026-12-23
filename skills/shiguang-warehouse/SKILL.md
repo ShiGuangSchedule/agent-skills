@@ -19,12 +19,12 @@ metadata:
 
 ## 一、绝对红线与核心工程原则
 
-1. **只向适配仓库提交**：所有高校适配与配置均归属 `ShiGuangSchedule/shiguang_warehouse`，**严禁向主 App 仓库（`ShiGuangSchedule/shiguangschedule`）提交任何学校适配 PR**（详见 [submission/repo-and-manifest.md](./submission/repo-and-manifest.md)）。
-2. **只向 `pending` 分支提 PR**：`shiguang_warehouse` 的 `main` 分支受保护且有 CI 来源拦截，**严禁直接向 `main` 提 PR**（详见 [submission/test-and-pr.md](./submission/test-and-pr.md)）。
-3. **只用 V2 桥接 API**：禁止使用已弃用的 `AndroidBridge` / `AndroidBridgePromise`，统一使用 `window.shiguangBridgePromise` 与 `window.shiguangBridge`（详见 [bridge/bridge-v2.md](./bridge/bridge-v2.md)）。
-4. **简洁直白、快速失败（Fail Fast）**：反对过度防御性编程——严格按本校真实抓包字段编写，禁止猜测性多字段回退链与层层 `try/catch` 吞错；关键结构变化应明确报错（详见 [parsing/course-and-fields.md](./parsing/course-and-fields.md)）。
-5. **单校单一最优路径**：面向具体高校（`BACHELOR_AND_ASSOCIATE` / `POSTGRADUATE`）只选一条最稳的获取与解析路线，禁止堆砌“接口失败再爬 DOM”等多套路线（仅 `category: "GENERAL_TOOL"` 通用适配例外，详见 [acquisition/fetch-and-entry.md](./acquisition/fetch-and-entry.md)）。
-6. **不编造、不泄密、不污染基础设施**：无真实抓包样本前不猜测接口和字段；严禁残留真实学号/密码/Cookie/Token；严禁提交 `resources/GLOBAL_TOOLS/test.js`、`school_index.pb` 或修改 `scripts/`、`proto/`、`.github/`、`tsconfig.json`、`.gitignore`。
+1. **只向适配仓库提交**：所有高校适配与配置均归属 `ShiGuangSchedule/shiguang_warehouse`，**严禁向主 App 仓库（`ShiGuangSchedule/shiguangschedule`）提交任何学校适配 PR**，测试适配无需编译主 App（详见 [submission/repo-and-manifest.md](./submission/repo-and-manifest.md)）。
+2. **只向 `pending` 分支提 PR（一 PR 一校）**：`shiguang_warehouse` 的 `main` 分支受保护且有 CI 来源拦截，**严禁向 `main` 提 PR**；多所学校须拆开提交；修改 `root_index.yaml` 严禁格式化无关行（详见 [submission/test-and-pr.md](./submission/test-and-pr.md)）。
+3. **只用 V2 桥接 API，不手包多余 IIFE**：严禁任何 V1（`AndroidBridge`）代码；宿主与插件外层已自动包 IIFE，无需手动再套；严禁往脚本塞入调试钩子、自造 Bridge 降级桩或 `module.exports`（详见 [bridge/bridge-v2.md](./bridge/bridge-v2.md)）。
+4. **简洁直白、快速失败（Fail Fast）**：反对过度防御性编程——严格按本校真实抓包字段编写，禁止猜测性多字段回退链、单校多结构双保险、对 JSON 套用 HTML 清洗、无意义时区换算与层层 `try/catch` 吞错（详见 [parsing/course-and-fields.md](./parsing/course-and-fields.md)）。
+5. **路线纯粹、单校单一最优路径**：走网络请求就严禁混入依赖当前页面 `document` 的逻辑，让用户进教务即可通过原生组件交互导入；禁止堆砌“接口失败再爬 DOM”多套路线（仅 `GENERAL_TOOL` 例外，详见 [acquisition/fetch-and-entry.md](./acquisition/fetch-and-entry.md)）。
+6. **真机实测、不编造、不泄密、不交垃圾文件**：禁止编造 `jsdom` 假用例替代真网页/插件实测；严禁提交 `tests/` 测试文件、`resources/GLOBAL_TOOLS/test.js`、`school_index.pb` 或修改基础设施文件；严禁残留真实学号/密码/Cookie/Token；贡献者提交前须人工审阅 diff，**勿用 AI 生成回复直接应付 PR 评审**。
 
 ---
 

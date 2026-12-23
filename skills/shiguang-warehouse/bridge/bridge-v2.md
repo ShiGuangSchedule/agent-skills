@@ -1,6 +1,6 @@
 # 桥接 API（V2）与运行时约束
 
-本模块定义适配脚本与宿主（App WebView / 官方浏览器测试扩展 `shiguang-extension`）交互的唯一合法 API 以及脚本注入执行时的硬性约束。
+本模块定义适配脚本与宿主（App WebView / 官方浏览器测试扩展 `shiguang-extension`）交互的唯一合法 API 以及脚本运行时与代码整洁度约束。
 
 ---
 
@@ -12,7 +12,7 @@
 | `AndroidBridge` | `window.shiguangBridge` | 同步，不阻塞 JS 流程 |
 
 - 拾光 2.x 已迁移至 Compose Multiplatform 多平台框架，移除了平台特定前缀。
-- 官方浏览器测试扩展 `shiguang-extension` **仅挂载 V2 对象**，使用 V1 会直接报错。
+- 官方浏览器测试扩展 `shiguang-extension` **仅挂载 V2 对象**，使用 V1 会直接报错；**仓库不接受任何 V1 兼容代码或参数**。
 - 始终显式携带 `window.` 前缀以确保在各类 WebView 与扩展注入环境中均可稳定访问。
 
 ### 1. 异步交互与保存 API（`window.shiguangBridgePromise`）
@@ -47,17 +47,19 @@
 
 ---
 
-## 二、运行时注入约束与安全边界
+## 二、运行时注入约束、代码整洁度与安全红线
 
-1. **禁止使用 ES Module 语法**：脚本会被直接注入目标页面的主世界（Main World）执行，在 `shiguang-extension` 中还会被包在外层 `(function() { ... })()` 内，**严禁出现 `import` / `export` 语句**。可用 ES2020 + 标准 DOM/Web API（`fetch`、`DOMParser`、`URLSearchParams`、`AbortController` 等）。
-2. **重复执行幂等与全局隔离**：用户在单次会话中可能多次点击「执行导入」。若在脚本顶层声明 `const`/`let`，部分 WebView 二次注入会报重声明错误。推荐用 IIFE `(function () { "use strict"; ... })();` 包裹主体逻辑与常量。
-3. **`showPrompt` 校验函数的特殊位置约束**：
-   - App WebView 通过全局作用域按名称查找校验函数；`shiguang-extension` 注入引擎会正则扫描具名 `function <name>(` 并暴露进校验池。
-   - 因此若使用 `showPrompt` 的第 4 参数 `validatorJsFunction`，该校验函数**必须用标准具名 `function myValidator(input) { ... }` 声明在脚本最顶层（IIFE 外部）**，不可放在 IIFE 内，也不可写成箭头函数，并建议同步挂载 `window.myValidator = myValidator;`。
-4. **流程编排、快速失败与 `notifyTaskCompletion()` 红线**：
-   - 用清晰的主函数 `async function runImportFlow()` 按顺序编排交互、获取、解析与保存；任意弹窗取消即立即 `return`。
+1. **无需手动套 IIFE**：无论是拾光主软件还是官方浏览器测试插件，运行时外层都已经为适配脚本包裹了一层 IIFE。直接编写顶层函数并以具名异步主函数（如 `async function runImportFlow()` + 末尾 `runImportFlow();`）作为入口即可，无需多此一举再包一层 `(function(){ ... })()`。
+2. **禁止使用 ES Module 语法**：脚本会被注入页面主世界函数体执行，**严禁出现 `import` / `export` 或 `module.exports` 语句**。可用 ES2020 + 标准 DOM/Web API。
+3. **`showPrompt` 校验函数声明要求**：若使用 `showPrompt` 第 4 参数 `validatorJsFunction`，必须使用顶层具名函数声明 `function myValidator(input) { ... }`（不可写成箭头函数），以便 WebView 与 `shiguang-extension` 都能按函数名查找到。
+4. **严禁在正式脚本中塞入调试/测试代码与自造 Bridge 桩**：
+   - **禁止**手写“无 `shiguangBridge` 时打印到 `console` 的降级/Mock 桩”（官方已提供浏览器插件作为运行环境，勿重复造轮子）；
+   - **禁止**在正式脚本中残留 `window.__xxxDebug`、`diagnose()`、大量过程日志 `log()` 包装、`module.exports` 测试导出块；
+   - **禁止**AI 风格噪音注释：不写大段装饰分节线（`/* ==== 1. 常量 ==== */`）、不写复述函数名的废话 JSDoc、不照抄他校脚本的 `// 非该大学开发者适配` 注释（按实际身份如实署名）；注释只写“看代码猜不到的业务原因”。
+5. **流程编排、快速失败与 `notifyTaskCompletion()` 红线**：
+   - 任意交互弹窗取消即立即 `return`。
    - **仅在核心课程保存成功且整个流程顺利完成后的最后一步调用 `notifyTaskCompletion()`**；用户取消、未登录、超时、0 门课程或关键步骤报错时**严禁调用**。
-   - 对主流程做顶层统一错误捕获：遇到异常直接通过 `showAlert` 或 `showToast` 给出清晰原因并在 `console.error` 打印带学校前缀的日志，**不要用层层 `try/catch` 静默吞掉结构错误**（仅对明确允许降级的可选步骤如组合作息/动态校历做局部捕错）。
-5. **隐私与安全红线**：
-   - 严禁将开发调试时的真实学号、姓名、密码、Cookie（如 `JSESSIONID`、`CASTGC`）、Token 或个人原始抓包留在代码或注释中。
+   - 顶层统一捕错并通过 `showAlert` / `showToast` 给出清晰提示，不要用层层 `try/catch` 吞掉结构错误。
+6. **隐私与安全红线**：
+   - 严禁将调试时的真实学号、姓名、密码、Cookie（如 `JSESSIONID`、`CASTGC`）、Token 或个人原始抓包留在代码或注释中。
    - 禁止向目标教务系统及学校官方认证域之外的第三方服务器传输用户数据。

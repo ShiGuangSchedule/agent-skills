@@ -45,9 +45,12 @@
 
 ## 3. 提交 Pull Request 规范
 
-### 目标仓库与目标分支
+### 目标仓库、单校单 PR 与评审沟通规范
 - **目标仓库**：`ShiGuangSchedule/shiguang_warehouse`（绝不是主 App `shiguangschedule`）。
 - **目标分支**：**`pending`**（绝不是 `main`！仓库 `.github/workflows/check-pr-source.yml` 会自动拦截一切发往 `main` 的 Fork PR）。
+- **一个 PR 只提交一所学校**：如需新增或修改多所学校，必须拆分为多个独立 PR 分别提交。
+- **严禁提交测试文件与假用例**：绝不向仓库提交 `tests/*.test.cjs`、`fixtures/`、测试加载器或文档草稿，也不得以 `jsdom` 编造假用例替代真实教务网页与官方插件实测；如需附验证截图或脱敏记录，请放在 PR 讨论区中。
+- **人工审查与真实沟通**：仓库欢迎使用 AI 辅助开发，但**贡献者提交前必须人工逐行审核代码 diff 并用真实教务账号实测**（杜绝未实测的 AI 盲猜适配）；收到维护者评审意见时由本人阅读理解后回复，**严禁直接粘贴 AI 自动生成的模板回复与维护者对话**。
 
 ### 推荐提交信息格式
 - 新增学校/入口：`feat(SCHOOL_ID): 新增 XX 大学本科教务适配`
@@ -55,8 +58,9 @@
 - ID 冲突修正：`fix: 修正 XX 与 YY 的 ID 冲突`
 
 ### PR 提交前最终核对清单
-- [ ] 目标仓库为 `ShiGuangSchedule/shiguang_warehouse`，目标分支为 **`pending`**
-- [ ] `git status` / `git diff` 仅包含本次适配所需的 `index/root_index.yaml`（如有新增）、`resources/<ID>/adapters.yaml` 与 `resources/<ID>/*.js`
-- [ ] **不含** `resources/GLOBAL_TOOLS/test.js`、`school_index.pb`、本地 Skill 目录或任何基础设施文件改动
-- [ ] 已如实勾选 `.github/PULL_REQUEST_TEMPLATE.md` 确认清单，且代码中无真实学号/密码/Cookie 泄露
+- [ ] 目标仓库为 `ShiGuangSchedule/shiguang_warehouse`，目标分支为 **`pending`**，且**一个 PR 仅涉及一所学校**
+- [ ] `git status` / `git diff` 仅包含本次适配所需的 `index/root_index.yaml`（仅增改目标行，未格式化无关行）、`resources/<ID>/adapters.yaml` 与 `resources/<ID>/*.js`
+- [ ] **不含** `resources/GLOBAL_TOOLS/test.js`、`school_index.pb`、`tests/` 测试文件、本地 Skill 目录或任何基础设施文件改动
+- [ ] 正式脚本中无 V1 API、无手包多余 IIFE、无调试钩子/自造 Bridge 降级桩/废话注释，且无真实学号/密码/Cookie 泄露
+- [ ] `adapters.yaml` 的 `description` 面向学生用户编写，已通过真实教务账号实测并如实勾选 `.github/PULL_REQUEST_TEMPLATE.md` 清单
 - [ ] 已保留原贡献者 Git 历史与 `maintainer` 署名（若是二次开发/修复）
