@@ -18,19 +18,19 @@ shiguang-warehouse/
 ├── bridge/                           # 桥接与运行时
 │   └── bridge-v2.md
 ├── acquisition/                      # 数据获取
+│   ├── devtools-workflow.md
 │   ├── fetch-and-entry.md
 │   └── dom-fallback.md
 ├── parsing/                          # 数据解析
+│   ├── systems-catalog.md
 │   ├── course-and-fields.md
-│   ├── merge-and-dedup.md
-│   └── systems-catalog.md
+│   └── merge-and-dedup.md
 ├── schedule/                         # 作息规范
 │   ├── time-and-config.md
 │   └── combo-schedule.md
 └── submission/                       # 提交规范
     ├── repo-and-manifest.md
-    ├── test-and-pr.md
-    └── devtools-self-test.md
+    └── test-and-pr.md
 ```
 
 ## 各 AI 平台手动导入路径
