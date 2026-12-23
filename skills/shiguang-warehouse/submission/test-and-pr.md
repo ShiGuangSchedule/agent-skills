@@ -10,13 +10,14 @@
 
 1. **JS 语法与 Bridge V2 类型检查**：
    - 仓库根目录已配置 `tsconfig.json`（`checkJs: true`, `target: "ES2020"`, `lib: ["ES2020", "DOM"]`）并引入了 `scripts/types/shiguang-bridge.d.ts`。
-   - 在 VSCode / JetBrains 中直接查看编辑器的 JS/TS 诊断告警，或在终端执行 TypeScript 检查（如 `npx tsc --noEmit`），确认没有误用废弃 V1 API、错误参数类型或非法语法。
+   - 在 VSCode / JetBrains 中查看编辑器的 JS/TS 诊断告警，或在终端运行 `node --check resources/<ID>/<adapter>.js` 与 `npx tsc --noEmit`，确认没有误用废弃 V1 API、错误参数类型或非法语法。
+   - **历史报错过滤避坑**：仓库内其他历史老脚本可能存在既有 TS 告警，`npx tsc --noEmit` 全仓运行时只需过滤并确认输出中**不含本次改动的 `resources/<ID>/` 路径**即可；**切勿单独传文件路径或加 `--ignoreConfig` 脱离 `tsconfig.json` 单检**（会触发 `TS5112` 或 `TS7006` 隐式 `any` 误报）。
 2. **YAML Schema 校验**：
    - 仓库的 `.vscode/settings.json` 与 `.idea/jsonSchemas.xml` 已自动绑定 `scripts/schemas/root_index.schema.json` 与 `scripts/schemas/adapters.schema.json`，打开对应 YAML 确认无 Schema 报错。
 3. **索引构建试跑（Dry-Run）**：
-   - 若本地具备 Python（含 `pyyaml` 与 `protobuf`），在 `shiguang_warehouse` 根目录运行：
+   - 若本地具备 Python（含 `pyyaml` 与 `protobuf`），在 `shiguang_warehouse` 根目录运行（加 `-B` 避免生成 `scripts/__pycache__`）：
      ```bash
-     python scripts/build_data.py
+     python -B scripts/build_data.py
      ```
    - 确认输出中无「未找到适配器配置」警告且构建成功；**验证完成后务必立即删除生成的 `school_index.pb`，严禁将其加入 Git 提交！**
 

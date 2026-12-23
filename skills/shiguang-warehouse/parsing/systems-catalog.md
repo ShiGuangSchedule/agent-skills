@@ -29,5 +29,5 @@
 ## 识别与复用步骤
 
 1. 从 DevTools `list_network_requests`（或用户抓包）中核对**请求 URL 路径 → 请求参数 → 响应 JSON 顶层键 / HTML 表格选择器**。
-2. 命中上表某一行后，直接阅读本地 `shiguang_warehouse/resources/<参考目录>/` 中的脚本，复用其**请求编排与解析思路**，同时对照本校真实抓包删去无关逻辑、修正差异字段。
+2. 命中上表某一行后，**最多挑选 1~2 个标杆参考目录中的脚本查阅即可**，复用其**请求编排与解析思路**，同时对照本校真实抓包删去无关逻辑、修正差异字段；**切勿遍历翻阅大量无关学校脚本**，以免撑爆上下文并带入多余分支。
 3. 未命中任何常见指纹（如学校自研系统或老旧 `.aspx` 系统）时，直接基于本校真实抓包按 [acquisition/fetch-and-entry.md](../acquisition/fetch-and-entry.md) 或 [acquisition/dom-fallback.md](../acquisition/dom-fallback.md) 从零简洁实现。
