@@ -47,19 +47,23 @@
 
 ---
 
-## 二、运行时注入约束、代码整洁度与安全红线
+## 二、运行时注入约束、原生 UI 红线与代码整洁度
 
-1. **无需手动套 IIFE**：无论是拾光主软件还是官方浏览器测试插件，运行时外层都已经为适配脚本包裹了一层 IIFE。直接编写顶层函数并以具名异步主函数（如 `async function runImportFlow()` + 末尾 `runImportFlow();`）作为入口即可，无需多此一举再包一层 `(function(){ ... })()`。
-2. **禁止使用 ES Module 语法**：脚本会被注入页面主世界函数体执行，**严禁出现 `import` / `export` 或 `module.exports` 语句**。可用 ES2020 + 标准 DOM/Web API。
-3. **`showPrompt` 校验函数声明要求**：若使用 `showPrompt` 第 4 参数 `validatorJsFunction`，必须使用顶层具名函数声明 `function myValidator(input) { ... }`（不可写成箭头函数），以便 WebView 与 `shiguang-extension` 都能按函数名查找到。
-4. **严禁在正式脚本中塞入调试/测试代码与自造 Bridge 桩**：
+1. **所有交互 UI 只能由原生层提供，严禁自建 DOM UI 组件**：
+   - 提示、确认、文本输入、单选列表等一切用户交互 UI **必须且只能调用原生 V2 Bridge API**（`showAlert`、`showPrompt`、`showSingleSelection`、`showToast`）。
+   - **严禁**操作页面 DOM 自行创建或注入任何 UI 组件（包括但不限于自绘弹窗/模态框、遮罩层、自定义下拉/多选表单、悬浮按钮、自定义进度条/Toast 或注入 `<style>` 样式），亦**严禁**调用浏览器原生 `window.alert` / `confirm` / `prompt` 替代原生桥接组件。
+   - 若交互流程较复杂，应拆解为多步原生 Bridge 调用组合完成，不得在适配脚本中自研前端 UI。
+2. **无需手动套 IIFE**：无论是拾光主软件还是官方浏览器测试插件，运行时外层都已经为适配脚本包裹了一层 IIFE。直接编写顶层函数并以具名异步主函数（如 `async function runImportFlow()` + 末尾 `runImportFlow();`）作为入口即可，无需多此一举再包一层 `(function(){ ... })()`。
+3. **禁止使用 ES Module 语法**：脚本会被注入页面主世界函数体执行，**严禁出现 `import` / `export` 或 `module.exports` 语句**。可用 ES2020 + 标准 DOM/Web API。
+4. **`showPrompt` 校验函数声明要求**：若使用 `showPrompt` 第 4 参数 `validatorJsFunction`，必须使用顶层具名函数声明 `function myValidator(input) { ... }`（不可写成箭头函数），以便 WebView 与 `shiguang-extension` 都能按函数名查找到。
+5. **严禁在正式脚本中塞入调试/测试代码与自造 Bridge 桩**：
    - **禁止**手写“无 `shiguangBridge` 时打印到 `console` 的降级/Mock 桩”（官方已提供浏览器插件作为运行环境，勿重复造轮子）；
    - **禁止**在正式脚本中残留 `window.__xxxDebug`、`diagnose()`、大量过程日志 `log()` 包装、`module.exports` 测试导出块；
    - **禁止**AI 风格噪音注释：不写大段装饰分节线（`/* ==== 1. 常量 ==== */`）、不写复述函数名的废话 JSDoc、不照抄他校脚本的 `// 非该大学开发者适配` 注释（按实际身份如实署名）；注释只写“看代码猜不到的业务原因”。
-5. **流程编排、快速失败与 `notifyTaskCompletion()` 红线**：
+6. **流程编排、快速失败与 `notifyTaskCompletion()` 红线**：
    - 任意交互弹窗取消即立即 `return`。
    - **仅在核心课程保存成功且整个流程顺利完成后的最后一步调用 `notifyTaskCompletion()`**；用户取消、未登录、超时、0 门课程或关键步骤报错时**严禁调用**。
    - 顶层统一捕错并通过 `showAlert` / `showToast` 给出清晰提示，不要用层层 `try/catch` 吞掉结构错误。
-6. **隐私与安全红线**：
+7. **隐私与安全红线**：
    - 严禁将调试时的真实学号、姓名、密码、Cookie（如 `JSESSIONID`、`CASTGC`）、Token 或个人原始抓包留在代码或注释中。
    - 禁止向目标教务系统及学校官方认证域之外的第三方服务器传输用户数据。

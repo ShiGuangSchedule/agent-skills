@@ -21,7 +21,7 @@ metadata:
 
 1. **只向适配仓库提交**：所有高校适配与配置均归属 `ShiGuangSchedule/shiguang_warehouse`，**严禁向主 App 仓库（`ShiGuangSchedule/shiguangschedule`）提交任何学校适配 PR**，测试适配无需编译主 App（详见 [submission/repo-and-manifest.md](./submission/repo-and-manifest.md)）。
 2. **只向 `pending` 分支提 PR（一 PR 一校）**：`shiguang_warehouse` 的 `main` 分支受保护且有 CI 来源拦截，**严禁向 `main` 提 PR**；多所学校须拆开提交；修改 `root_index.yaml` 严禁格式化无关行（详见 [submission/test-and-pr.md](./submission/test-and-pr.md)）。
-3. **只用 V2 桥接 API，不手包多余 IIFE**：严禁任何 V1（`AndroidBridge`）代码；宿主与插件外层已自动包 IIFE，无需手动再套；严禁往脚本塞入调试钩子、自造 Bridge 降级桩或 `module.exports`（详见 [bridge/bridge-v2.md](./bridge/bridge-v2.md)）。
+3. **只用 V2 桥接 API 与原生 UI，不手包多余 IIFE**：严禁任何 V1（`AndroidBridge`）代码；所有交互 UI 只能由原生层 Bridge 提供，**严禁自建 DOM UI 组件**（自绘弹窗/遮罩/下拉框/悬浮按钮等）或用浏览器 `alert`/`confirm`/`prompt` 替代；宿主与插件外层已自动包 IIFE，无需手动再套；严禁往脚本塞入调试钩子、自造 Bridge 降级桩或 `module.exports`（详见 [bridge/bridge-v2.md](./bridge/bridge-v2.md)）。
 4. **简洁直白、快速失败（Fail Fast）**：反对过度防御性编程——严格按本校真实抓包字段编写，禁止猜测性多字段回退链、单校多结构双保险、对 JSON 套用 HTML 清洗、无意义时区换算与层层 `try/catch` 吞错（详见 [parsing/course-and-fields.md](./parsing/course-and-fields.md)）。
 5. **路线纯粹、单校单一最优路径**：正式脚本走网络请求时严禁混入依赖当前页面 `document` 的逻辑，让用户进教务即可通过原生组件交互导入；禁止堆砌“接口失败再爬 DOM”多套路线（仅 `GENERAL_TOOL` 例外，详见 [acquisition/fetch-and-entry.md](./acquisition/fetch-and-entry.md)）。
 6. **事实优先、不越权决策、不脑补**：严格区分**本次实测观测事实**与**旧脚本/猜测**；未在本次真实抓包或用户明确答复中证实的 URL、字段、作息时间与冬夏令切换日期一律标为“待确认”。**无真实抓包不写解析代码，未经用户核对不定稿作息，发现已有适配器先问用户再动手。**
@@ -75,7 +75,7 @@ metadata:
 - [schedule/combo-schedule.md](./schedule/combo-schedule.md) — **Phase 4（按需）**：冬夏令/多阶段组合作息（`comboSchedule`）、差量合并机制与严格调用顺序拦截。
 
 ### 4. 桥接与运行时（`bridge/`）
-- [bridge/bridge-v2.md](./bridge/bridge-v2.md) — **Phase 4**：V2 桥接 API 方法签名、运行时注入约束（禁 ESM、禁手包多余 IIFE、顶层校验函数、`notifyTaskCompletion` 时机与隐私边界）。
+- [bridge/bridge-v2.md](./bridge/bridge-v2.md) — **Phase 4**：V2 桥接 API 方法签名、原生 UI 红线（禁自建 DOM UI 组件）、运行时注入约束（禁 ESM、禁手包多余 IIFE、顶层校验函数、`notifyTaskCompletion` 时机与隐私边界）。
 
 ### 5. 提交规范（`submission/`）
 - [submission/repo-and-manifest.md](./submission/repo-and-manifest.md) — **Phase 1 / Phase 4**：仓库边界、目录分工、查重确认门禁、ID 命名与冲突裁定、`root_index.yaml` 与 `adapters.yaml` 配置规范。
