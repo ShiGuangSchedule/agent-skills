@@ -13,7 +13,7 @@ metadata:
 
 # 拾光课程表教务适配规范（`shiguang_warehouse`）
 
-本 Skill 按业务领域拆分为 5 类目录、10 份独立模块文档。先严守下方红线与工程原则并确认输入材料，再按当前任务按需读取对应模块并自由组合实现。
+本 Skill 按业务领域拆分为 5 类目录、11 份独立模块文档。先严守下方红线与工程原则并确认输入材料，再按当前任务按需读取对应模块并自由组合实现。
 
 ---
 
@@ -38,7 +38,7 @@ metadata:
 
 ---
 
-## 三、模块导航（5 类目录 · 10 份独立模块）
+## 三、模块导航（5 类目录 · 11 份独立模块）
 
 每条规则只在唯一归属模块维护，按当前任务需要挑选读取即可：
 
@@ -61,12 +61,13 @@ metadata:
 ### 5. 提交规范（`submission/`）
 - [submission/repo-and-manifest.md](./submission/repo-and-manifest.md) — 仓库边界、目录分工、ID 命名与冲突裁定、`root_index.yaml` 与 `adapters.yaml` 配置规范。
 - [submission/test-and-pr.md](./submission/test-and-pr.md) — 官方工具校验（`tsconfig.json` / Schema / `build_data.py` 试编）、Alpha/Beta 实测流程与 `pending` 分支 PR 清单。
+- [submission/devtools-self-test.md](./submission/devtools-self-test.md) — *按需查阅*：AI 通过官方 Chrome DevTools（优先 CLI 零重启，按需 `-g` 安装官方 Skill）在真实浏览器抓包与内存 Mock 自测脚本。
 
 ---
 
 ## 四、推荐组合路径参考
 
-- **全新单校适配（接口型）**：`submission/repo-and-manifest` → `acquisition/fetch-and-entry` → `parsing/course-and-fields`（按需加 `merge-and-dedup` / `systems-catalog`）→ `schedule/time-and-config`（冬夏令加 `combo-schedule`）→ `bridge/bridge-v2` → `submission/test-and-pr`。
+- **全新单校适配（接口型）**：`submission/repo-and-manifest` → `acquisition/fetch-and-entry` → `parsing/course-and-fields`（按需加 `merge-and-dedup` / `systems-catalog`）→ `schedule/time-and-config`（冬夏令加 `combo-schedule`）→ `bridge/bridge-v2` → `submission/devtools-self-test`（可选 Pre-Alpha 自测）→ `submission/test-and-pr`。
 - **全新单校适配（无接口 DOM 型）**：将上行中的 `acquisition/fetch-and-entry` 替换为 `acquisition/dom-fallback`（不双路线堆叠）。
 - **老脚本 V1 升级或 Bug 修复**：`bridge/bridge-v2` + 问题归属的单一模块 → `submission/test-and-pr`。
 - **PR 审查 / ID 冲突处理**：仅读 `submission/repo-and-manifest` + `submission/test-and-pr`。

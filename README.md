@@ -21,11 +21,11 @@
 支持 Agent Skills 标准的工具（Claude Code、Cursor、Codex、Antigravity、Gemini CLI、GitHub Copilot、OpenCode 等）可直接拉取安装：
 
 ```bash
-# 安装本仓库全部 Skill
-npx skills add ShiGuangSchedule/agent-skills
+# 全局安装本仓库全部 Skill（推荐加 -g，避免写入当前业务仓库工作区）
+npx skills add ShiGuangSchedule/agent-skills -g
 
-# 或仅安装教务适配 Skill
-npx skills add ShiGuangSchedule/agent-skills --skill shiguang-warehouse
+# 或仅全局安装教务适配 Skill
+npx skills add ShiGuangSchedule/agent-skills --skill shiguang-warehouse -g
 ```
 
 ### 2. Git 克隆后按需复制

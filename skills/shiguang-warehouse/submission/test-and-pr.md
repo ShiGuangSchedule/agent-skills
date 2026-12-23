@@ -22,7 +22,9 @@
 
 ---
 
-## 2. 两阶段实测验证（Alpha → Beta）
+## 2. 实测验证流程（可选 Pre-Alpha → Alpha → Beta）
+
+> **Pre-Alpha（可选，AI 自动抓包与快速自测）**：若开发环境中可接入 Chrome DevTools（优先官方 CLI 零重启，或已有 MCP），AI 可先按 [devtools-self-test.md](./devtools-self-test.md) 在已登录浏览器中实探接口并做内存 Bridge Mock 试跑；但最终交付仍须完成下方的 Alpha 与 Beta 验证。
 
 ### Alpha 阶段：官方浏览器扩展调试
 1. 安装官方浏览器测试扩展 [ShiGuangSchedule/shiguang-extension](https://github.com/ShiGuangSchedule/shiguang-extension)（Chrome 135+ / Firefox 153+）。
